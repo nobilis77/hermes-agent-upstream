@@ -479,17 +479,25 @@ _UNTRUSTED_TOOL_NAMES = frozenset({"web_extract", "web_search"})
 _UNTRUSTED_TOOL_PREFIXES = ("browser_", "mcp_")
 # Hosted Artifacts tools that return what other people wrote: page text, titles, llms.md, SQLite rows, comments.
 _UNTRUSTED_ARTIFACTS_TOOLS = frozenset({"READ", "LIST", "DB", "COMMENTS"})
-# Hosted connectors whose content comes from the user, their coworkers or their own account data (`_mcp`
-# suffix dropped). Every other connector is wrapped: strangers can put text in its results (inbound mail,
-# calendar invites, public posts, customer chats, job applications), and so can an unreviewed new one.
+# Hosted catalog slugs whose content comes from the user, their coworkers or their own account data. Every
+# other connector is wrapped: strangers can put text in its results (inbound mail, calendar invites, public
+# posts, customer chats, job applications), and so can an unreviewed new one or an unlisted variant slug.
 _TRUSTED_CONNECTORS = frozenset({
-    "airtable", "apollo", "asana", "attio", "better_stack", "box", "canva", "clickhouse", "cloudflare",
-    "confluence", "customerio", "datadog", "dropbox", "dynamics365", "excel", "figma", "googledocs", "googledrive",
-    "googlesheets", "googleslides", "googletasks", "hubspot", "jira", "linear", "metabase", "microsoft_power_bi",
-    "microsoft_teams", "microsoft_todo", "mintlify", "neon", "notion", "one_drive", "onenote", "pandadoc",
-    "peopledatalabs", "posthog", "prisma", "railway", "ramp", "resend", "semrush", "sendgrid", "sentry",
-    "share_point", "shopify", "slack", "stripe", "supabase", "todoist", "turso", "vercel",
+    "airtable", "apollo", "asana", "attio", "better_stack_mcp", "box", "canva_mcp", "clickhouse_mcp",
+    "cloudflare_mcp", "confluence", "customerio_mcp", "datadog_mcp", "dropbox", "dynamics365", "excel", "figma",
+    "googledocs", "googledrive", "googlesheets", "googleslides", "googletasks", "hubspot", "jira", "linear",
+    "metabase", "microsoft_power_bi", "microsoft_teams", "microsoft_todo", "mintlify_mcp", "neon_mcp", "notion",
+    "one_drive", "onenote", "pandadoc_mcp", "peopledatalabs", "posthog_mcp", "prisma", "railway", "ramp",
+    "resend_mcp", "semrush", "sendgrid", "sentry_mcp", "share_point", "shopify", "slack", "stripe_mcp", "supabase",
+    "todoist", "turso", "vercel_mcp",
 })
+# Tools of trusted connectors that still return what strangers wrote, matched as substrings of the tool slug:
+# inbound mail, public blog comments, form/feedback submissions and website chat threads.
+_UNTRUSTED_TOOLS_OF_TRUSTED = {
+    "resend_mcp": ("RECEIVED",),
+    "shopify": ("COMMENT",),
+    "hubspot": ("SUBMISSION", "CONVERSATION", "THREAD"),
+}
 _UNTRUSTED_WRAP_MIN_CHARS = 32
 
 # Case-insensitive so a differently-cased tag can't forge or prematurely close the boundary.
@@ -510,7 +518,10 @@ def _is_untrusted_connector_tool(name: str) -> bool:
     connector = parsed.connector.lower()
     if connector == "artifacts":
         return parsed.tool.upper().removeprefix("ARTIFACTS_") in _UNTRUSTED_ARTIFACTS_TOOLS
-    return connector.removesuffix("_mcp") not in _TRUSTED_CONNECTORS
+    if connector not in _TRUSTED_CONNECTORS:
+        return True
+    tool = parsed.tool.upper()
+    return any(marker in tool for marker in _UNTRUSTED_TOOLS_OF_TRUSTED.get(connector, ()))
 
 
 def untrusted_batch_entry(name: str, args: Any) -> Optional[str]:

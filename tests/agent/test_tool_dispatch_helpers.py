@@ -149,6 +149,14 @@ class TestMakeToolResultMessage:
         ("connectors__GMAIL__GMAIL_FETCH_EMAILS", SAMPLE_LONG_TEXT, True),
         ("connectors__intercom_mcp__SEARCH_CONVERSATIONS", SAMPLE_LONG_TEXT, True),
         ("connectors__some_new_app__READ", SAMPLE_LONG_TEXT, True),
+        ("connectors__linear_mcp__READ", SAMPLE_LONG_TEXT, True),
+        ("connectors__resend_mcp__RESEND_MCP_LIST_RECEIVED_EMAILS", SAMPLE_LONG_TEXT, True),
+        ("connectors__resend_mcp__SEND_EMAIL", SAMPLE_LONG_TEXT, False),
+        ("connectors__shopify__GET_COMMENT", SAMPLE_LONG_TEXT, True),
+        ("connectors__shopify__GET_ORDER_LIST", SAMPLE_LONG_TEXT, False),
+        ("connectors__hubspot__SEARCH_FEEDBACK_SUBMISSIONS", SAMPLE_LONG_TEXT, True),
+        ("connectors__hubspot__LIST_CONVERSATION_THREADS", SAMPLE_LONG_TEXT, True),
+        ("connectors__hubspot__LIST_CONTACTS", SAMPLE_LONG_TEXT, False),
         ("connectors__gmail__FETCH_EMAILS", '{"messages": []}', False),
     ])
     def test_connector_tools_strangers_can_write_into_are_wrapped(self, name, content, wrapped):
